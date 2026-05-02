@@ -1,0 +1,17 @@
+package com.estuproject.library.pattern.strategy;
+
+import com.estuproject.library.model.Book;
+
+import java.util.List;
+
+public class AuthorSearchStrategy implements SearchStrategy {
+
+    @Override
+    public List<Book> search(List<Book> books, String keyword) {
+        String lowerKeyword = keyword.toLowerCase();
+
+        return books.stream()
+                .filter(book -> book.getAuthor().toLowerCase().contains(lowerKeyword))
+                .toList();
+    }
+}
