@@ -4,8 +4,10 @@ import com.estuproject.library.model.Book;
 import com.estuproject.library.service.BookService;
 import com.estuproject.library.model.SearchType;
 import com.estuproject.library.model.SortType;
+import com.estuproject.library.service.MemberService;
 import com.estuproject.library.service.SearchService;
 import com.estuproject.library.service.BorrowService;
+import com.estuproject.library.model.Member;
 
 import java.util.List;
 
@@ -15,12 +17,14 @@ public class ConsoleMenu {
     private final InputHandler inputHandler;
     private final SearchService searchService;
     private final BorrowService borrowService;
+    private final MemberService memberService;
 
-    public ConsoleMenu(BookService bookService, SearchService searchService, BorrowService borrowService) {
+    public ConsoleMenu(BookService bookService, SearchService searchService, BorrowService borrowService, MemberService memberService) {
         this.bookService = bookService;
         this.searchService = searchService;
         this.borrowService = borrowService;
         this.inputHandler = new InputHandler();
+        this.memberService = memberService;
     }
 
     public void display() {
@@ -94,6 +98,13 @@ public class ConsoleMenu {
             List<String> categories = inputHandler.readLimitedStringList("Categories", 3);
             List<String> tags = inputHandler.readLimitedStringList("Tags", 3);
 
+            String saveChoice = inputHandler.readString("Save Book? (Y/N): ");
+
+            if (!saveChoice.equalsIgnoreCase("Y")) {
+                System.out.println("Book creation cancelled.");
+                return;
+            }
+
             Book createdBook = bookService.createBook(
                     title,
                     author,
@@ -124,6 +135,21 @@ public class ConsoleMenu {
         }
 
         printBookList(books);
+    }
+
+    private void listAllMembers() {
+        System.out.println("\n--- Members ---");
+
+        List<Member> members = memberService.getAllMembers();
+
+        if (members.isEmpty()) {
+            System.out.println("No members found in the system.");
+            return;
+        }
+
+        for (Member member : members) {
+            System.out.println(member.getShortInfo());
+        }
     }
 
     private void searchBook() {
@@ -200,12 +226,21 @@ public class ConsoleMenu {
             return;
         }
 
+        if (!memberService.hasAnyMember()) {
+            System.out.println("No members found in the system.");
+            return;
+        }
+
         System.out.println("\n--- Available Books ---");
         printBookList(availableBooks);
 
+        listAllMembers();
+
         try {
             int bookId = inputHandler.readInt("Enter book ID to borrow: ");
-            Book borrowedBook = borrowService.borrowBook(bookId);
+            int memberId = inputHandler.readInt("Enter member ID: ");
+
+            Book borrowedBook = borrowService.borrowBook(bookId, memberId);
 
             System.out.println("\nBook borrowed successfully.");
             System.out.println(borrowedBook.getDetailedInfo());
@@ -225,12 +260,21 @@ public class ConsoleMenu {
             return;
         }
 
+        if (!memberService.hasAnyMember()) {
+            System.out.println("No members found in the system.");
+            return;
+        }
+
         System.out.println("\n--- Borrowed Books ---");
         printBookList(borrowedBooks);
 
+        listAllMembers();
+
         try {
             int bookId = inputHandler.readInt("Enter book ID to return: ");
-            Book returnedBook = borrowService.returnBook(bookId);
+            int memberId = inputHandler.readInt("Enter member ID: ");
+
+            Book returnedBook = borrowService.returnBook(bookId, memberId);
 
             System.out.println("\nBook returned successfully.");
             System.out.println(returnedBook.getDetailedInfo());

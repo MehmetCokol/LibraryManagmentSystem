@@ -27,9 +27,18 @@ public class Member {
         return borrowedBookIds.contains(bookId);
     }
 
+    public String getShortInfo() {
+        return "[" + id + "] " + fullName + " | Borrowed Book IDs: " + borrowedBookIds;
+    }
+
     public int getId() {
         return id;
     }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
 
     public String getFullName() {
         return fullName;

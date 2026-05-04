@@ -5,6 +5,8 @@ import com.estuproject.library.service.BookService;
 import com.estuproject.library.service.SearchService;
 import com.estuproject.library.ui.ConsoleMenu;
 import com.estuproject.library.service.BorrowService;
+import com.estuproject.library.model.Member;
+import com.estuproject.library.service.MemberService;
 
 import java.util.List;
 
@@ -18,10 +20,12 @@ public class LibraryApplication {
         BookService bookService = new BookService(libraryRepository);
         SearchService searchService = new SearchService(libraryRepository);
         BorrowService borrowService = new BorrowService(libraryRepository);
+        MemberService memberService = new MemberService(libraryRepository);
 
         loadSampleBooks(bookService);
+        loadSampleMembers(libraryRepository);
 
-        this.consoleMenu = new ConsoleMenu(bookService, searchService, borrowService);
+        this.consoleMenu = new ConsoleMenu(bookService, searchService, borrowService, memberService);
     }
 
     public void run() {
@@ -116,5 +120,14 @@ public class LibraryApplication {
                 List.of("Fantasy", "Fiction"),
                 List.of("Epic", "Adventure", "Series")
         );
+
+
+    }
+    private void loadSampleMembers(LibraryRepository libraryRepository) {
+        libraryRepository.saveMember(new Member(0, "Arda Güler"));
+        libraryRepository.saveMember(new Member(0, "Kenan Yıldız"));
+        libraryRepository.saveMember(new Member(0, "Ferdi Kadıoğlu"));
+        libraryRepository.saveMember(new Member(0, "Mehmet Çokol"));
+        libraryRepository.saveMember(new Member(0, "Umut Kızıltoprak"));
     }
 }
